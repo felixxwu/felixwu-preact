@@ -19,7 +19,7 @@ const Container = styled('div')`
   display: flex;
   justify-content: center;
   align-items: center;
-  transform: translateY(calc((${v('angle')} * 1.5px) - 50px));
+  transform: translateY(calc((${v('angle')} * 3px) - 200px));
   perspective: ${perspective}px;
   transition: ${v('transition')};
 

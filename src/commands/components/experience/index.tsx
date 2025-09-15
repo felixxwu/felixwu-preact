@@ -15,7 +15,7 @@ export function WorkExperience() {
       <Headline>Work Experience</Headline>
       <Column>
         <div>
-          <div>ShipServ, 2022 - Now (WIP)</div>
+          <CommandLink command='shipserv'>ShipServ, 2022 - Now</CommandLink>
           <div>Frontend developer </div>
           <div>
             <Grey>[NextJS, TS, GraphQL]</Grey>

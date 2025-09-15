@@ -9,6 +9,7 @@ import { JSX } from 'preact/jsx-runtime'
 import { AspectFS } from './components/experience/AspectFS'
 import { UoE } from './components/experience/UoE'
 import { keyboardAngle } from '../utils/consts.ts'
+import { ShipServ } from './components/experience/ShipServ.tsx'
 
 type Commands = {
   [key: string]: {
@@ -22,6 +23,7 @@ type Commands = {
 export const commandsConfig = {
   home: { component: Home },
   experience: { component: WorkExperience },
+  shipserv: { component: ShipServ },
   twosimple: { component: TwoSimple },
   aspectfs: { component: AspectFS },
   uoe: { component: UoE },
@@ -48,6 +50,7 @@ export const commandsConfig = {
     },
   },
   help: { component: Help },
+  ls: { component: Help },
   '?': { component: Help },
 
   'rm -rf /': {
