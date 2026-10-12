@@ -5,6 +5,9 @@
       "firebase.json",
       "**/.*",
       "**/node_modules/**"
+    ],
+    "redirects": [
+      { "source": "/chords{,/**}", "destination": "https://chords.felixwu.me", "type": 301 }
     ]
   }
 }
