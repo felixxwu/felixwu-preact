@@ -4,7 +4,7 @@ import { commandHistory, commandPos, currentUser, inputText, screenContent } fro
 import { commands } from './commands'
 
 export function submitCommand() {
-  const inputCommand = inputText.value.trim()
+  const inputCommand = inputText.value.trim().toLowerCase()
   inputText.value = ''
 
   setTimeout(() => {
@@ -51,6 +51,11 @@ function acceptCommand(commandName: string, args: string) {
   ]
 
   command.onExecute?.(args)
+
+  const hash = commandName === 'home' ? '' : `#${commandName}`
+  if (!command.onExecute && !command.hidden && location.hash !== hash) {
+    history.pushState(null, '', hash || location.pathname)
+  }
 
   commandPos.value = -1
 }

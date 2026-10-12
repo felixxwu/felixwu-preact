@@ -1,16 +1,13 @@
-import { browser, currentUser, dead, inputText, screenContent } from '../utils/signals'
+import { currentUser, dead, inputText, screenContent } from '../utils/signals'
 import { adminColor, mobileWidth, prompt, screenPadding, userColor } from '../utils/consts'
 import { useState } from 'preact/hooks'
 import { v } from '../utils/cssvars'
-import { Browser } from './Browser'
 import { styled } from 'goober'
 
 export function Screen() {
   const [updateKey, setUpdateKey] = useState(0)
 
   if (dead.value) return null
-
-  if (browser.value) return <Browser />
 
   const handleInput = (e: Event) => {
     inputText.value =

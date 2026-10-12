@@ -10,6 +10,10 @@ import { AspectFS } from './components/experience/AspectFS'
 import { UoE } from './components/experience/UoE'
 import { keyboardAngle } from '../utils/consts.ts'
 import { ShipServ } from './components/experience/ShipServ.tsx'
+import { ImageLine } from './components/experience/ImageLine.tsx'
+import { Projects } from './components/Projects'
+import { Education } from './components/Education'
+import { Skills } from './components/Skills'
 
 type Commands = {
   [key: string]: {
@@ -23,10 +27,14 @@ type Commands = {
 export const commandsConfig = {
   home: { component: Home },
   experience: { component: WorkExperience },
+  imageline: { component: ImageLine },
   shipserv: { component: ShipServ },
   twosimple: { component: TwoSimple },
   aspectfs: { component: AspectFS },
   uoe: { component: UoE },
+  projects: { component: Projects },
+  education: { component: Education },
+  skills: { component: Skills },
   login: {
     component: Login,
     onExecute(user) {
@@ -50,8 +58,8 @@ export const commandsConfig = {
     },
   },
   help: { component: Help },
-  ls: { component: Help },
-  '?': { component: Help },
+  ls: { component: Help, hidden: true },
+  '?': { component: Help, hidden: true },
 
   'rm -rf /': {
     component: () => <></>,
