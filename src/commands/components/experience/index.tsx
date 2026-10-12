@@ -15,7 +15,14 @@ export function WorkExperience() {
       <Headline>Work Experience</Headline>
       <Column>
         <div>
-          <CommandLink command='shipserv'>ShipServ, 2022 - Now</CommandLink>
+          <CommandLink command='imageline'>Image-Line, 2026 - Now</CommandLink>
+          <div>Front End Web Software Engineer - Working on FL Studio Web.</div>
+          <div>
+            <Grey>[React, TS, MobX-State-Tree]</Grey>
+          </div>
+        </div>
+        <div>
+          <CommandLink command='shipserv'>ShipServ, 2022 - 2026</CommandLink>
           <div>Frontend developer </div>
           <div>
             <Grey>[NextJS, TS, GraphQL]</Grey>

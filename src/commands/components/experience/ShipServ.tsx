@@ -8,7 +8,7 @@ export function ShipServ() {
   return (
     <>
       <Breadcrumb links={breadcrumbLinks} />
-      <Headline>ShipServ (2022 - Now)</Headline>
+      <Headline>ShipServ (2022 - 2026)</Headline>
       <div>
         <Grey>Technologies: NextJS, TS, GraphQL</Grey>
       </div>

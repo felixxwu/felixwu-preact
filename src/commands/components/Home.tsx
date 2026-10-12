@@ -9,15 +9,14 @@ export function Home(_: string) {
     <>
       <Headline>Felix Wu</Headline>
       <span>
-        Frontend developer at <ExternalLink url='https://www.shipserv.com/'>ShipServ</ExternalLink>{' '}
-        - familiar with: React, TypeScript, NextJS, VueJS, GraphQL and more.
+        Frontend developer at{' '}
+        <ExternalLink url='https://www.image-line.com/'>Image-Line</ExternalLink> - familiar with:
+        React, TypeScript, NextJS, VueJS, GraphQL and more.
       </span>
       <br />
       <span>
         {new Date().getFullYear() - 2020} years of industry experience with these technologies.
       </span>
-      <br />
-      <span>(This app is still under development)</span>
       <br />
       <br />
       <Table
@@ -47,14 +46,20 @@ export function Home(_: string) {
             Work Experience (2019 - {new Date().getFullYear()})
           </CommandLink>
         </li>
-        <li>Personal Projects (WIP)</li>
-        <li>Education (WIP)</li>
-        <li>Technical Skills (WIP)</li>
+        <li>
+          <CommandLink command='projects'>Personal Projects</CommandLink>
+        </li>
+        <li>
+          <CommandLink command='education'>Education</CommandLink>
+        </li>
+        <li>
+          <CommandLink command='skills'>Technical Skills</CommandLink>
+        </li>
       </ul>
       <HR />
       <div>
-        Type <CommandLink command='help'>"help"</CommandLink>
-        or <CommandLink command='?'>"?"</CommandLink> for a list of available commands.
+        Type <CommandLink command='help'>"help"</CommandLink> for a list of available commands, or
+        click any link to navigate.
       </div>
       <br />
     </>

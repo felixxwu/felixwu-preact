@@ -54,6 +54,14 @@ export function Provider({ children }: { children: ComponentChildren }) {
     }
 
     window.onkeydown = (e: KeyboardEvent) => {
+      const onLink = e.target instanceof HTMLAnchorElement
+      if (
+        (onLink && (e.key === 'Enter' || e.key === 'Tab')) ||
+        (e.key === 'Tab' && !inputText.value)
+      ) {
+        return
+      }
+
       document.getElementById('input')?.focus()
       keysPressed.value = [...keysPressed.value, e.key]
 
