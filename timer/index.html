@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>1:30 Timer</title>
+<meta name="claude:search" content="A single-button countdown timer. One tap resets and starts a 1 minute 30 second countdown, plays a short jingle when it reaches zero, and asks the browser to keep the screen awake while running. Large full-screen dark layout; also called a rest timer or interval timer.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0f">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0;background:#0b0b0f;color:#fff;font-family:system-ui,-apple-system,sans-serif}
+  button{all:unset;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;
+    width:100%;height:100%;cursor:pointer;user-select:none;touch-action:manipulation;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  #time{font-size:min(28vw,40vh);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  #hint{font-size:1.1rem;opacity:.5}
+  body.running{background:#0d2b1a}
+  body.done{background:#7a1020;animation:flash .6s steps(2) infinite}
+  @keyframes flash{50%{background:#0b0b0f}}
+</style>
+</head>
+<body>
+<button id="btn" aria-live="off"><span id="time">1:30</span><span id="hint">Tap anywhere to restart</span></button>
+<script>
+const DURATION = 90;
+const $ = id => document.getElementById(id);
+let end = 0, tick = null, ctx = null, lock = null;
+
+const fmt = s => Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
+
+function jingle(){
+  if(!ctx) return;
+  const notes = [523.25,659.25,783.99,1046.5,783.99,1046.5]; // C E G C G C
+  const t0 = ctx.currentTime + .05;
+  notes.forEach((f,i)=>{
+    const t = t0 + i*.17, last = i===notes.length-1;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type='triangle'; o.frequency.value=f;
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(.35,t+.02);
+    g.gain.exponentialRampToValueAtTime(.001,t+(last?.7:.16));
+    o.connect(g).connect(ctx.destination);
+    o.start(t); o.stop(t+(last?.75:.18));
+  });
+}
+
+async function acquireLock(){
+  try{ if('wakeLock' in navigator && !lock){
+    lock = await navigator.wakeLock.request('screen');
+    lock.addEventListener('release',()=>{lock=null});
+  }}catch(e){}
+}
+function releaseLock(){ try{ lock&&lock.release() }catch(e){} lock=null }
+
+function render(){
+  const left = Math.max(0, Math.ceil((end-Date.now())/1000));
+  $('time').textContent = fmt(left);
+  document.title = fmt(left) + ' · Timer';
+  if(left<=0){
+    clearInterval(tick); tick=null;
+    document.body.className='done';
+    $('hint').textContent='Done! Tap to restart';
+    jingle(); releaseLock();
+    if(navigator.vibrate) navigator.vibrate([200,100,200,100,400]);
+  }
+}
+
+function restart(){
+  const AC = window.AudioContext||window.webkitAudioContext;
+  if(!ctx && AC) ctx = new AC();
+  if(ctx && ctx.state==='suspended') ctx.resume();
+  clearInterval(tick);
+  end = Date.now()+DURATION*1000;
+  document.body.className='running';
+  $('hint').textContent='Tap anywhere to restart';
+  acquireLock();
+  render();
+  tick = setInterval(render,200);
+}
+
+$('btn').addEventListener('click',restart);
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible' && tick) acquireLock();
+});
+</script>
+</body>
+</html>
