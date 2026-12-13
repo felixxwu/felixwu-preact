@@ -2,86 +2,180 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>1:30 Timer</title>
-<meta name="claude:search" content="A single-button countdown timer. One tap resets and starts a 1 minute 30 second countdown, plays a short jingle when it reaches zero, and asks the browser to keep the screen awake while running. Large full-screen dark layout; also called a rest timer or interval timer.">
+<title>1:00 Timer</title>
+<meta name="claude:search" content="A playful single-button countdown timer. One tap resets and starts a 1 minute countdown with a draining rainbow ring, bouncing digits, tick sounds, a final-seconds countdown, and a confetti and synth-fanfare celebration at zero. Asks the browser to keep the screen awake. Also called a rest timer or interval timer.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0f">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%;margin:0;background:#0b0b0f;color:#fff;font-family:system-ui,-apple-system,sans-serif}
-  button{all:unset;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;
-    width:100%;height:100%;cursor:pointer;user-select:none;touch-action:manipulation;
-    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-  #time{font-size:min(28vw,40vh);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-  #hint{font-size:1.1rem;opacity:.5}
-  body.running{background:#0d2b1a}
-  body.done{background:#7a1020;animation:flash .6s steps(2) infinite}
-  @keyframes flash{50%{background:#0b0b0f}}
+  html,body{height:100%;margin:0;overflow:hidden;background:#0b0b0f;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+  body{--h:140;background:radial-gradient(circle at 50% 50%,hsl(var(--h) 60% 18%),#0b0b0f 75%);transition:background .5s}
+  #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+  button{all:unset;position:fixed;inset:0;display:flex;align-items:center;justify-content:center;cursor:pointer;
+    user-select:none;touch-action:manipulation;z-index:1}
+  .wrap{position:relative;width:min(86vw,70vh);aspect-ratio:1;display:grid;place-items:center}
+  svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+  circle{fill:none;stroke-linecap:round}
+  #track{stroke:rgba(255,255,255,.08);stroke-width:14}
+  #ring{stroke:url(#g);stroke-width:14;filter:drop-shadow(0 0 14px hsl(var(--h) 90% 60%));transition:stroke-dashoffset .25s linear}
+  .face{text-align:center;display:flex;flex-direction:column;align-items:center;gap:.4rem}
+  #time{font-size:min(24vw,30vh);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.03em;
+    text-shadow:0 0 30px hsl(var(--h) 90% 60% / .7);display:inline-block}
+  #hint{font-size:1.05rem;opacity:.55}
+  .bump{animation:bump .35s cubic-bezier(.2,2.2,.4,1)}
+  @keyframes bump{0%{transform:scale(1.25) rotate(-3deg)}100%{transform:scale(1) rotate(0)}}
+  .urgent #time{color:#ffd24a}
+  .urgent .wrap{animation:throb .5s ease-in-out infinite}
+  @keyframes throb{50%{transform:scale(1.04)}}
+  .panic #time{color:#ff5470}
+  .panic .wrap{animation:shake .25s linear infinite}
+  @keyframes shake{25%{transform:translate(4px,-3px) rotate(1deg)}75%{transform:translate(-4px,3px) rotate(-1deg)}}
+  .done #time{animation:party .8s ease-in-out infinite;font-size:min(20vw,24vh)}
+  @keyframes party{0%,100%{transform:scale(1) rotate(-6deg)}50%{transform:scale(1.2) rotate(6deg)}}
+  .done .wrap{animation:spin 3s linear infinite}
+  .done .face{animation:spin 3s linear infinite reverse}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .done body,body.done{animation:hue 1.2s linear infinite}
+  @keyframes hue{to{filter:hue-rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.urgent .wrap,.panic .wrap,.done .wrap,.done .face,body.done{animation:none}}
 </style>
 </head>
 <body>
-<button id="btn" aria-live="off"><span id="time">1:30</span><span id="hint">Tap anywhere to restart</span></button>
+<canvas id="fx"></canvas>
+<button id="btn">
+  <div class="wrap">
+    <svg viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4dffb0"/><stop offset=".5" stop-color="#4db8ff"/><stop offset="1" stop-color="#c04dff"/></linearGradient></defs>
+      <circle id="track" cx="100" cy="100" r="92"/><circle id="ring" cx="100" cy="100" r="92"/></svg>
+    <div class="face"><span id="time">1:00</span><span id="hint">Tap anywhere to start</span></div>
+  </div>
+</button>
 <script>
-const DURATION = 90;
+const DURATION = 60;
 const $ = id => document.getElementById(id);
-let end = 0, tick = null, ctx = null, lock = null;
+const C = 2*Math.PI*92;
+$('ring').style.strokeDasharray = C;
+let end=0, tick=null, ctx=null, lock=null, lastLeft=null, finished=false;
+const fmt = s => Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-const fmt = s => Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
+/* ---------- SOUND ---------- */
+let master, noiseBuf;
+function initAudio(){
+  const AC = window.AudioContext||window.webkitAudioContext;
+  if(!ctx && AC){
+    ctx = new AC(); master = ctx.createGain(); master.gain.value=.8;
+    const comp = ctx.createDynamicsCompressor(); master.connect(comp).connect(ctx.destination);
+    noiseBuf = ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+  }
+  if(ctx && ctx.state==='suspended') ctx.resume();
+}
+function tone(f,t,dur,{type='triangle',vol=.3,to=null,det=0}={}){
+  const o=ctx.createOscillator(), g=ctx.createGain();
+  o.type=type; o.frequency.setValueAtTime(f,t); o.detune.value=det;
+  if(to) o.frequency.exponentialRampToValueAtTime(to,t+dur);
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.01);
+  g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g).connect(master); o.start(t); o.stop(t+dur+.05);
+}
+function noise(t,dur,{freq=8000,type='highpass',vol=.25}={}){
+  const s=ctx.createBufferSource(); s.buffer=noiseBuf;
+  const f=ctx.createBiquadFilter(); f.type=type; f.frequency.value=freq;
+  const g=ctx.createGain(); g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  s.connect(f).connect(g).connect(master); s.start(t); s.stop(t+dur);
+}
+const kick = t => tone(150,t,.25,{type:'sine',vol:.9,to:40});
+const snare = t => { noise(t,.15,{freq:1800,vol:.4}); tone(220,t,.1,{type:'triangle',vol:.3,to:120}); };
+const hat = t => noise(t,.05,{freq:9000,vol:.15});
 
-function jingle(){
-  if(!ctx) return;
-  const notes = [523.25,659.25,783.99,1046.5,783.99,1046.5]; // C E G C G C
-  const t0 = ctx.currentTime + .05;
-  notes.forEach((f,i)=>{
-    const t = t0 + i*.17, last = i===notes.length-1;
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type='triangle'; o.frequency.value=f;
-    g.gain.setValueAtTime(0,t);
-    g.gain.linearRampToValueAtTime(.35,t+.02);
-    g.gain.exponentialRampToValueAtTime(.001,t+(last?.7:.16));
-    o.connect(g).connect(ctx.destination);
-    o.start(t); o.stop(t+(last?.75:.18));
-  });
+function startSound(){ if(!ctx) return; const t=ctx.currentTime;      // rising "whoop"
+  tone(300,t,.25,{type:'sawtooth',vol:.15,to:1200}); tone(600,t+.05,.2,{type:'square',vol:.08,to:1800}); }
+function tickSound(s){ if(!ctx) return; const t=ctx.currentTime;
+  tone(s%2?900:700,t,.06,{type:'square',vol:.05});                      // tiny tick-tock
+}
+function warnSound(left){ if(!ctx) return; const t=ctx.currentTime;     // last 10s: rising pitch
+  tone(440*Math.pow(2,(10-left)/12),t,.12,{type:'square',vol:.12});
+  if(left<=3){ tone(880,t,.3,{type:'sine',vol:.35}); kick(t); } }
+function fanfare(){ if(!ctx) return; const t0=ctx.currentTime+.05, b=.2;
+  // drum groove
+  for(let i=0;i<16;i++){ const t=t0+i*b/2; hat(t); if(i%4===0) kick(t); if(i%4===2) snare(t); }
+  // random-ish major pentatonic arpeggio runs, always landing on a big chord
+  const root=[261.63,293.66,329.63,349.23,392][Math.floor(Math.random()*5)];
+  const sc=[0,2,4,7,9,12,14,16,19,21,24].map(n=>root*Math.pow(2,n/12));
+  for(let i=0;i<10;i++){ const f=sc[i]; tone(f,t0+i*b/2,.18,{type:'square',vol:.1,det:-6}); tone(f*1.005,t0+i*b/2,.18,{type:'triangle',vol:.14}); }
+  // sparkles
+  for(let i=0;i<14;i++){ const f=sc[5+Math.floor(Math.random()*6)]*2; tone(f,t0+.9+i*.07+Math.random()*.03,.12,{type:'sine',vol:.09}); }
+  // pitch dive "boing"
+  tone(1400,t0+.5,.4,{type:'sine',vol:.15,to:200});
+  // final chord + crash
+  const tc=t0+1.6;
+  [0,4,7,12,16].forEach(n=>{ const f=root*Math.pow(2,n/12); tone(f,tc,1.4,{type:'sawtooth',vol:.07}); tone(f*2,tc,1.4,{type:'triangle',vol:.08}); });
+  kick(tc); snare(tc); noise(tc,1.6,{freq:5000,vol:.35});
+  // airhorn-ish wobble
+  const o=ctx.createOscillator(), l=ctx.createOscillator(), lg=ctx.createGain(), g=ctx.createGain();
+  o.type='sawtooth'; o.frequency.value=root*2; l.frequency.value=9; lg.gain.value=18; l.connect(lg).connect(o.frequency);
+  g.gain.setValueAtTime(0,tc); g.gain.linearRampToValueAtTime(.12,tc+.05); g.gain.exponentialRampToValueAtTime(.001,tc+1.2);
+  o.connect(g).connect(master); o.start(tc); l.start(tc); o.stop(tc+1.3); l.stop(tc+1.3);
 }
 
-async function acquireLock(){
-  try{ if('wakeLock' in navigator && !lock){
-    lock = await navigator.wakeLock.request('screen');
-    lock.addEventListener('release',()=>{lock=null});
-  }}catch(e){}
+/* ---------- CONFETTI ---------- */
+const cv=$('fx'), cx=cv.getContext('2d'); let parts=[], raf=null;
+function fit(){ const r=devicePixelRatio||1; cv.width=innerWidth*r; cv.height=innerHeight*r; cx.setTransform(r,0,0,r,0,0); }
+addEventListener('resize',fit); fit();
+function burst(n,x,y,spread=1){
+  if(reduce) return;
+  for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, v=(4+Math.random()*12)*spread;
+    parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-6,r:Math.random()*6,w:6+Math.random()*8,h:4+Math.random()*6,
+      c:`hsl(${Math.random()*360} 95% 60%)`,life:1,rot:Math.random()*6,vr:(Math.random()-.5)*.4,s:Math.random()<.2}); }
+  if(!raf) raf=requestAnimationFrame(loop);
 }
-function releaseLock(){ try{ lock&&lock.release() }catch(e){} lock=null }
+function loop(){
+  cx.clearRect(0,0,innerWidth,innerHeight);
+  parts=parts.filter(p=>p.life>0&&p.y<innerHeight+50);
+  for(const p of parts){ p.vy+=.28; p.vx*=.992; p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr; p.life-=.004;
+    cx.save(); cx.translate(p.x,p.y); cx.rotate(p.rot); cx.globalAlpha=Math.min(1,p.life*2); cx.fillStyle=p.c;
+    if(p.s){ cx.beginPath(); cx.arc(0,0,p.w/2,0,7); cx.fill(); } else cx.fillRect(-p.w/2,-p.h/2,p.w,p.h); cx.restore(); }
+  raf = parts.length ? requestAnimationFrame(loop) : null;
+}
+let rain=null;
+function celebrate(){
+  burst(160,innerWidth/2,innerHeight/2,1.2);
+  let n=0; rain=setInterval(()=>{ burst(50,Math.random()*innerWidth,innerHeight*.3*Math.random(),.8);
+    if(++n>12) clearInterval(rain); },280);
+}
+
+/* ---------- TIMER ---------- */
+async function acquireLock(){ try{ if('wakeLock' in navigator && !lock){
+  lock=await navigator.wakeLock.request('screen'); lock.addEventListener('release',()=>{lock=null}); }}catch(e){} }
+function releaseLock(){ try{lock&&lock.release()}catch(e){} lock=null }
+function bump(){ const t=$('time'); t.classList.remove('bump'); void t.offsetWidth; t.classList.add('bump'); }
 
 function render(){
-  const left = Math.max(0, Math.ceil((end-Date.now())/1000));
-  $('time').textContent = fmt(left);
-  document.title = fmt(left) + ' · Timer';
-  if(left<=0){
-    clearInterval(tick); tick=null;
-    document.body.className='done';
-    $('hint').textContent='Done! Tap to restart';
-    jingle(); releaseLock();
-    if(navigator.vibrate) navigator.vibrate([200,100,200,100,400]);
+  const ms=end-Date.now(), left=Math.max(0,Math.ceil(ms/1000));
+  $('ring').style.strokeDashoffset = C*(1-Math.max(0,ms)/(DURATION*1000));
+  const hue = Math.round(140 - 140*(1-Math.max(0,ms)/(DURATION*1000)));   // green -> red
+  document.body.style.setProperty('--h',hue);
+  document.body.classList.toggle('urgent',left<=10&&left>3);
+  document.body.classList.toggle('panic',left<=3&&left>0);
+  if(left!==lastLeft){
+    lastLeft=left; $('time').textContent=fmt(left); document.title=fmt(left)+' · Timer'; bump();
+    if(left>0){ if(left<=10){ warnSound(left); if(left<=3) burst(14,innerWidth/2,innerHeight/2,.5); } else tickSound(left); }
   }
+  if(left<=0 && !finished){ finished=true; clearInterval(tick); tick=null;
+    document.body.classList.remove('urgent','panic'); document.body.classList.add('done');
+    document.body.style.setProperty('--h',300);
+    $('time').textContent='🎉'; $('hint').textContent='Time! Tap to go again';
+    fanfare(); celebrate(); releaseLock(); if(navigator.vibrate) navigator.vibrate([200,100,200,100,500]); }
 }
-
 function restart(){
-  const AC = window.AudioContext||window.webkitAudioContext;
-  if(!ctx && AC) ctx = new AC();
-  if(ctx && ctx.state==='suspended') ctx.resume();
-  clearInterval(tick);
-  end = Date.now()+DURATION*1000;
-  document.body.className='running';
-  $('hint').textContent='Tap anywhere to restart';
-  acquireLock();
-  render();
-  tick = setInterval(render,200);
+  initAudio(); clearInterval(tick); clearInterval(rain); parts=[]; finished=false; lastLeft=null;
+  document.body.classList.remove('done','urgent','panic');
+  end=Date.now()+DURATION*1000; $('hint').textContent='Tap anywhere to restart';
+  startSound(); burst(40,innerWidth/2,innerHeight/2,.6); acquireLock(); render(); tick=setInterval(render,100);
 }
-
 $('btn').addEventListener('click',restart);
-document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState==='visible' && tick) acquireLock();
-});
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&tick) acquireLock(); });
 </script>
 </body>
 </html>
