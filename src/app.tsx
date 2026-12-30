@@ -7,7 +7,7 @@ import { color1, mobileWidth } from './utils/consts'
 import { Screen } from './components/Screen'
 import { styled } from 'goober'
 
-export function App() {
+export function App({ LaptopView = Laptop }: { LaptopView?: typeof Laptop }) {
   return (
     <Provider>
       {laptopWidth.value < mobileWidth ? (
@@ -16,7 +16,7 @@ export function App() {
         </MobileContainer>
       ) : (
         <LaptopContainer>
-          <Laptop children={<Screen />} />
+          <LaptopView children={<Screen />} />
         </LaptopContainer>
       )}
     </Provider>

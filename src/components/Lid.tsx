@@ -15,25 +15,32 @@ import { JSX } from 'preact/jsx-runtime'
 import { angle, mouseDown, mouseDownY, transition } from '../utils/signals'
 import { styled } from 'goober'
 
-export function Lid({ children }: { children: JSX.Element }) {
+/** The pulsing circle on the lid's edge: click to open or close it, drag to tilt it. */
+export function LidHandle() {
   const handleClick = () => {
     transition.value = 1
     angle.value = angle.value === keyboardAngle ? maxLidAngle : keyboardAngle
   }
 
   return (
+    <Control
+      onClick={handleClick}
+      onPointerDown={(e: PointerEvent) => {
+        mouseDown.value = true
+        mouseDownY.value = e.pageY
+      }}
+    />
+  )
+}
+
+export function Lid({ children }: { children: JSX.Element }) {
+  return (
     <>
       <Back />
       <Top />
       <Front id='screen-container'>{children}</Front>
       <TransformationLayer>
-        <Control
-          onClick={handleClick}
-          onPointerDown={(e: PointerEvent) => {
-            mouseDown.value = true
-            mouseDownY.value = e.pageY
-          }}
-        />
+        <LidHandle />
       </TransformationLayer>
     </>
   )
