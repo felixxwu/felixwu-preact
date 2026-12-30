@@ -2,18 +2,17 @@ import './styles.css'
 import './lexend.css'
 import { laptopWidth } from './utils/signals'
 import { Provider } from './components/Provider'
-import { Laptop } from './components/Laptop'
-import { color1, mobileWidth } from './utils/consts'
+import { JSX } from 'preact/jsx-runtime'
+import { PlainScreen } from './components/PlainScreen'
+import { mobileWidth } from './utils/consts'
 import { Screen } from './components/Screen'
 import { styled } from 'goober'
 
-export function App({ LaptopView = Laptop }: { LaptopView?: typeof Laptop }) {
+export function App({ LaptopView }: { LaptopView: (props: { children: JSX.Element }) => JSX.Element }) {
   return (
     <Provider>
       {laptopWidth.value < mobileWidth ? (
-        <MobileContainer id='screen-container'>
-          <Screen />
-        </MobileContainer>
+        <PlainScreen children={<Screen />} />
       ) : (
         <LaptopContainer>
           <LaptopView children={<Screen />} />
@@ -30,11 +29,4 @@ const LaptopContainer = styled('div')`
   display: flex;
   justify-content: center;
   align-items: center;
-`
-
-const MobileContainer = styled('div')`
-  width: 100vw;
-  height: 100svh;
-  overflow-y: auto;
-  background-color: ${color1};
 `

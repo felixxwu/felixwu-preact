@@ -1,13 +1,13 @@
 import { effect } from '@preact/signals'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { JSX } from 'preact/jsx-runtime'
-import { Laptop } from '../components/Laptop'
-import { LidHandle } from '../components/Lid'
+import { LidHandle } from '../components/LidHandle'
+import { PlainScreen } from '../components/PlainScreen'
 import { color4 } from '../utils/consts'
 import { angle, keysPressed, mouseDown } from '../utils/signals'
 import init, { Laptop as Renderer } from './pkg/laptop'
 
-/** The laptop drawn in 3D by Rust, with the terminal laid over its screen; without WebGPU it falls back to the CSS laptop. */
+/** The laptop drawn in 3D by Rust, with the terminal laid over its screen; without WebGPU only the terminal is shown. */
 export function Laptop3D({ children }: { children: JSX.Element }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const screen = useRef<HTMLDivElement>(null)
@@ -36,7 +36,7 @@ export function Laptop3D({ children }: { children: JSX.Element }) {
     }
   }, [failed])
 
-  if (failed) return <Laptop children={children} />
+  if (failed) return <PlainScreen children={children} />
 
   return (
     <>
