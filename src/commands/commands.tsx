@@ -2,7 +2,7 @@ import { WorkExperience } from './components/experience'
 import { Help } from './components/Help'
 import { Home } from './components/Home'
 import { TwoSimple } from './components/experience/TwoSimple'
-import { angle, currentUser, dead, screenContent, transition } from '../utils/signals'
+import { angle, currentUser, dead, screenContent } from '../utils/signals'
 import { Login } from './components/Login'
 import { UnknownCommand } from './components/UnknownCommand'
 import { JSX } from 'preact/jsx-runtime'
@@ -48,7 +48,6 @@ export const commandsConfig = {
   closelid: {
     component: () => <></>,
     onExecute() {
-      transition.value = 1
       angle.value = keyboardAngle
     },
   },

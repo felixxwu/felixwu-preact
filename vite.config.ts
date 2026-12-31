@@ -1,12 +1,6 @@
 import { execFile } from 'node:child_process'
-import { Connect, defineConfig, Plugin } from 'vite'
+import { defineConfig, Plugin } from 'vite'
 import preact from '@preact/preset-vite'
-
-// Firebase adds this trailing slash in production; without it Vite would silently serve the homepage.
-const redirectWebgpu: Connect.NextHandleFunction = (req, res, next) => {
-  if (req.url !== '/webgpu') return next()
-  res.writeHead(302, { Location: '/webgpu/' }).end()
-}
 
 /** Keeps the dev server's 3D laptop in step with its Rust source. */
 function rebuildLaptop(): Plugin {
@@ -43,11 +37,6 @@ export default defineConfig({
   plugins: [
     preact(),
     rebuildLaptop(),
-    {
-      name: 'redirect-webgpu',
-      configureServer: server => void server.middlewares.use(redirectWebgpu),
-      configurePreviewServer: server => void server.middlewares.use(redirectWebgpu),
-    },
   ],
   resolve: {
     alias: {
@@ -61,7 +50,6 @@ export default defineConfig({
       input: {
         main: './index.html',
         cv: './cv.html',
-        webgpu: './webgpu/index.html',
       },
     },
   },

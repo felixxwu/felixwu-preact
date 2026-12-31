@@ -1,7 +1,6 @@
-import { currentUser, dead, inputText, screenContent } from '../utils/signals'
+import { currentUser, dead, inputText, screenContent, laptopHeight } from '../utils/signals'
 import { adminColor, mobileWidth, prompt, screenPadding, userColor } from '../utils/consts'
 import { useState } from 'preact/hooks'
-import { v } from '../utils/cssvars'
 import { styled } from 'goober'
 
 export function Screen() {
@@ -16,7 +15,7 @@ export function Screen() {
   }
 
   return (
-    <Container>
+    <Container style={{ '--laptop-height': `${laptopHeight.value}px` }}>
       {screenContent.value.map(content => (
         <div key={content.key}>{content}</div>
       ))}
@@ -47,7 +46,7 @@ export function Screen() {
 const Container = styled('div')`
   padding: ${screenPadding}px;
   color: white;
-  padding-bottom: calc(${v('laptopHeight')} - 60px);
+  padding-bottom: calc(var(--laptop-height) - 60px);
 
   @media screen and (max-width: ${mobileWidth}px) {
     padding-bottom: calc(100svh - 30px);

@@ -1,4 +1,3 @@
-import { vars } from '../utils/cssvars'
 import { useEffect } from 'preact/hooks'
 import {
   angle,
@@ -6,7 +5,6 @@ import {
   keysPressed,
   laptopWidth,
   mouseDown,
-  transition,
 } from '../utils/signals'
 import { keyboardAngle, maxLidAngle } from '../utils/consts'
 import { runCommandKey } from '../utils/commandKeys'
@@ -14,14 +12,6 @@ import { ComponentChildren } from 'preact'
 import { startup } from '../utils/startup'
 
 export function Provider({ children }: { children: ComponentChildren }) {
-  const styles = Object.keys(vars)
-    .map(key => ({
-      [`--${key}`]: `${vars[key as keyof typeof vars].signal.value}${
-        vars[key as keyof typeof vars].unit
-      }`,
-    }))
-    .reduce((acc, curr) => ({ ...acc, ...curr }), {})
-
   const onResize = () => {
     const widthFromHeight = window.innerHeight
     const widthFromWidth = window.innerWidth - 50
@@ -37,12 +27,10 @@ export function Provider({ children }: { children: ComponentChildren }) {
 
     window.onpointerup = () => {
       mouseDown.value = false
-      transition.value = 1
     }
 
     window.document.body.onpointermove = (e: MouseEvent) => {
       if (mouseDown.value) {
-        transition.value = 0
         angle.value = Math.max(
           keyboardAngle,
           Math.min(angle.value - e.movementY * 0.3, maxLidAngle + 50)
@@ -75,5 +63,5 @@ export function Provider({ children }: { children: ComponentChildren }) {
     }
   }, [])
 
-  return <div style={styles}>{children}</div>
+  return <>{children}</>
 }

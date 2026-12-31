@@ -2,20 +2,20 @@ import './styles.css'
 import './lexend.css'
 import { laptopWidth } from './utils/signals'
 import { Provider } from './components/Provider'
-import { JSX } from 'preact/jsx-runtime'
+import { Laptop3D } from './laptop3d/Laptop3D'
 import { PlainScreen } from './components/PlainScreen'
 import { mobileWidth } from './utils/consts'
 import { Screen } from './components/Screen'
 import { styled } from 'goober'
 
-export function App({ LaptopView }: { LaptopView: (props: { children: JSX.Element }) => JSX.Element }) {
+export function App() {
   return (
     <Provider>
       {laptopWidth.value < mobileWidth ? (
         <PlainScreen children={<Screen />} />
       ) : (
         <LaptopContainer>
-          <LaptopView children={<Screen />} />
+          <Laptop3D children={<Screen />} />
         </LaptopContainer>
       )}
     </Provider>

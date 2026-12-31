@@ -1,21 +1,17 @@
 import { styled } from 'goober'
 import { boxShadow, color6, keyboardAngle, maxLidAngle } from '../utils/consts'
-import { angle, mouseDown, mouseDownY, transition } from '../utils/signals'
+import { angle, mouseDown } from '../utils/signals'
 
 /** The pulsing circle on the lid's edge: click to open or close it, drag to tilt it. */
 export function LidHandle() {
   const handleClick = () => {
-    transition.value = 1
     angle.value = angle.value === keyboardAngle ? maxLidAngle : keyboardAngle
   }
 
   return (
     <Control
       onClick={handleClick}
-      onPointerDown={(e: PointerEvent) => {
-        mouseDown.value = true
-        mouseDownY.value = e.pageY
-      }}
+      onPointerDown={() => (mouseDown.value = true)}
     />
   )
 }

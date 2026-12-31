@@ -7,6 +7,7 @@
       "**/node_modules/**"
     ],
     "redirects": [
+      { "source": "/webgpu{,/**}", "destination": "/", "type": 301 },
       { "source": "/chords{,/**}", "destination": "https://chords.felixwu.me", "type": 301 }
     ]
   }
