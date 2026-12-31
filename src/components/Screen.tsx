@@ -29,6 +29,7 @@ export function Screen() {
       <Input
         id='input'
         type='text'
+        name='search'
         oninput={handleInput}
         value={currentUser.value + prompt + inputText.value}
         ariaLabel='input'
