@@ -19,6 +19,7 @@ type Commands = {
   [key: string]: {
     component: (args: string) => JSX.Element
     hidden?: boolean
+    keepUrl?: boolean
     admin?: boolean
     onExecute?: (args: string) => void
   }
@@ -57,7 +58,7 @@ export const commandsConfig = {
       screenContent.value = []
     },
   },
-  help: { component: Help },
+  help: { component: Help, keepUrl: true },
   ls: { component: Help, hidden: true },
   '?': { component: Help, hidden: true },
 
@@ -77,3 +78,8 @@ export const commandsConfig = {
 } satisfies Commands
 
 export const commands = commandsConfig as Commands
+
+export const changesUrl = (name: string) => {
+  const { onExecute, hidden, keepUrl } = commands[name]
+  return !onExecute && !hidden && !keepUrl
+}

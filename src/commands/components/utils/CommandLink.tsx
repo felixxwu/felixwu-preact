@@ -1,7 +1,8 @@
 import { ComponentChildren } from 'preact'
-import { commandsConfig } from '../../commands'
+import { changesUrl, commandsConfig } from '../../commands'
 import { styled } from 'goober'
 import { linkColor } from '../../../utils/consts.ts'
+import { typeCommand } from '../../../utils/typeCommand.ts'
 
 export function CommandLink({
   command,
@@ -10,7 +11,17 @@ export function CommandLink({
   command: keyof typeof commandsConfig
   children: ComponentChildren
 }) {
-  return <Container href={command === 'home' ? '#' : `#${command}`}>{children}</Container>
+  const onClick = (e: MouseEvent) => {
+    if (changesUrl(command)) return
+    e.preventDefault()
+    typeCommand(command)
+  }
+
+  return (
+    <Container href={command === 'home' ? '#' : `#${command}`} onClick={onClick}>
+      {children}
+    </Container>
+  )
 }
 
 const Container = styled('a')`

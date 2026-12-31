@@ -1,7 +1,7 @@
 import { SubmittedCommand } from './components/SubmittedCommand'
 import { historyLimit } from '../utils/consts'
 import { commandHistory, commandPos, currentUser, inputText, screenContent } from '../utils/signals'
-import { commands } from './commands'
+import { changesUrl, commands } from './commands'
 
 export function submitCommand() {
   const inputCommand = inputText.value.trim().toLowerCase()
@@ -53,7 +53,7 @@ function acceptCommand(commandName: string, args: string) {
   command.onExecute?.(args)
 
   const hash = commandName === 'home' ? '' : `#${commandName}`
-  if (!command.onExecute && !command.hidden && location.hash !== hash) {
+  if (changesUrl(commandName) && location.hash !== hash) {
     history.pushState(null, '', hash || location.pathname)
   }
 

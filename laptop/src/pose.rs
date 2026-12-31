@@ -29,7 +29,7 @@ pub struct Viewport {
 impl Viewport {
     /// Page pixels per lid height, chosen so the lid fits; on narrow pages the front of the base runs off the sides.
     pub fn unit(&self) -> f32 {
-        (self.height / 1.45).min(self.width / 1.45)
+        (self.height / 1.4).min(self.width / 1.45)
     }
 
     pub fn screen_size(&self) -> [f32; 2] {
