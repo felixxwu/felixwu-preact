@@ -32,10 +32,10 @@ const projects = [
   },
   {
     name: 'TAPPA',
-    tech: 'Godot, GDScript',
+    tech: 'Rust, WebAssembly',
     description:
-      'A rally roguelike built in Godot. Drive eight point-to-point stages back to back against a target time: beat it to bank money and pick a boost, miss it and the run is over. Damage never stops the car, but always slows it.',
-    url: 'https://felixxwu.itch.io/tappa',
+      'A PS1-style rally roguelike on Welsh forestry roads rebuilt from real map data. Beat speed traps to earn upgrades, then win the final lap race to take your opponent\'s car.',
+    url: 'https://tappa.felixwu.me',
   },
   {
     name: 'WebRTC Audio Share',
