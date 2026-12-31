@@ -15,3 +15,14 @@ body {
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
+::highlight(unrevealed) {
+  color: transparent;
+}
+
+li.unrevealed::marker {
+  color: transparent;
+}
+
+hr.unrevealed {
+  visibility: hidden;
+}

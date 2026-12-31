@@ -1,4 +1,5 @@
 import { submitCommand } from '../commands/submitCommand'
+import { typingDuration } from './consts'
 import { inputText, keysPressed, screenContent } from './signals'
 
 export async function typeCommand(command: string) {
@@ -6,7 +7,7 @@ export async function typeCommand(command: string) {
   while (i < command.length) {
     inputText.value = command.slice(0, i + 1)
     keysPressed.value = [command[i]]
-    await new Promise(r => setTimeout(r, 70))
+    await new Promise(r => setTimeout(r, typingDuration / command.length))
     i++
   }
   keysPressed.value = ['Enter']

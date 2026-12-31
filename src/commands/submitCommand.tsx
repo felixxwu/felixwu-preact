@@ -1,7 +1,10 @@
+import { Reveal } from '../components/Reveal'
 import { SubmittedCommand } from './components/SubmittedCommand'
 import { historyLimit, screenPadding } from '../utils/consts'
 import { commandHistory, commandPos, currentUser, inputText, screenContent } from '../utils/signals'
 import { changesUrl, commands } from './commands'
+
+let entryId = 0
 
 export function submitCommand() {
   const inputCommand = inputText.value.trim().toLowerCase()
@@ -47,8 +50,8 @@ function acceptCommand(commandName: string, args: string) {
 
   screenContent.value = [
     ...cappedContent,
-    <SubmittedCommand command={submittedCommandName} />,
-    commands[commandName].component(args),
+    <SubmittedCommand key={entryId++} command={submittedCommandName} />,
+    <Reveal key={entryId++}>{commands[commandName].component(args)}</Reveal>,
   ]
 
   command.onExecute?.(args)

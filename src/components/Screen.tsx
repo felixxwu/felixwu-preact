@@ -17,8 +17,8 @@ export function Screen() {
 
   return (
     <Container>
-      {screenContent.value.map((content, i) => (
-        <div key={i}>{content}</div>
+      {screenContent.value.map(content => (
+        <div key={content.key}>{content}</div>
       ))}
       <GhostInput>
         {currentUser.value + prompt + inputText.value}
