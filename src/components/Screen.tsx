@@ -33,6 +33,10 @@ export function Screen() {
         value={currentUser.value + prompt + inputText.value}
         ariaLabel='input'
         autocomplete={'off'}
+        data-bwignore='true'
+        data-1p-ignore
+        data-lpignore='true'
+        data-form-type='other'
         style={{ color: currentUser.value === 'admin' ? adminColor : userColor }}
       />
     </Container>
