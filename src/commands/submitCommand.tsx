@@ -1,5 +1,5 @@
 import { SubmittedCommand } from './components/SubmittedCommand'
-import { historyLimit } from '../utils/consts'
+import { historyLimit, screenPadding } from '../utils/consts'
 import { commandHistory, commandPos, currentUser, inputText, screenContent } from '../utils/signals'
 import { changesUrl, commands } from './commands'
 
@@ -8,16 +8,17 @@ export function submitCommand() {
   inputText.value = ''
 
   setTimeout(() => {
-    const screen = document.getElementById('screen-container')
-    if (screen) {
-      setTimeout(() => {
-        screen.scrollTop =
-          (document.getElementById('input')?.offsetTop ?? 0) -
-          screen.clientHeight +
-          (document.getElementById('input')?.clientHeight ?? 0) +
-          1
-      })
-    }
+    setTimeout(() => {
+      const screen = document.getElementById('screen-container')
+      const input = document.getElementById('input')
+      if (!screen || !input) return
+      const promptAtBottom = input.offsetTop + input.clientHeight - screen.clientHeight + 1
+      const latestCommand = input.parentElement!.children[screenContent.value.length - 2] as HTMLElement | undefined
+      // Output taller than the screen starts at its top, for the reader to scroll down.
+      screen.scrollTop = latestCommand
+        ? Math.min(promptAtBottom, latestCommand.offsetTop - screenPadding)
+        : promptAtBottom
+    })
   })
 
   for (const c of Object.keys(commands)) {
