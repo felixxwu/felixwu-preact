@@ -1,6 +1,5 @@
-import { ExternalLink } from './utils/ExternalLink'
-import { Grey } from './utils/Grey'
 import { Headline } from './utils/Headline'
+import { NavCards, shortUrl } from './utils/NavCards'
 import { Breadcrumb } from '../../components/Breadcrumb.tsx'
 
 const projects = [
@@ -52,19 +51,14 @@ export function Projects() {
     <>
       <Breadcrumb />
       <Headline>Personal Projects</Headline>
-      <ul>
-        {projects.map(p => (
-          <li key={p.name}>
-            <div>
-              {p.name} <Grey>[{p.tech}]</Grey>
-            </div>
-            <div>{p.description}</div>
-            <ExternalLink url={p.url}>{p.url.replace(/^https:\/\/(www\.)?/, '')}</ExternalLink>
-            <br />
-            <br />
-          </li>
-        ))}
-      </ul>
+      <NavCards
+        cards={projects.map(p => ({
+          url: p.url,
+          title: p.name,
+          text: p.description,
+          note: [`[${p.tech}]`, shortUrl(p.url)],
+        }))}
+      />
     </>
   )
 }
