@@ -9,6 +9,10 @@ export class Laptop {
    * `lean_x` and `lean_y` say where the viewer is looking from, -1 to 1, rightwards and upwards.
    */
   draw(time: number, target: number, dragging: boolean, pressed: string, lean_x: number, lean_y: number): boolean;
+  /**
+   * Highlights the key under the pointer, holds it down while `held`, and returns its name.
+   */
+  point(x: number, y: number, held: boolean): string | undefined;
   static create(canvas: HTMLCanvasElement): Promise<Laptop>;
   /**
    * Fits the drawing to the page and returns the width and height the screen element should have.
@@ -28,6 +32,7 @@ export interface InitOutput {
   readonly laptop_create: (a: number) => number;
   readonly laptop_draw: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => number;
   readonly laptop_placement: (a: number, b: number) => void;
+  readonly laptop_point: (a: number, b: number, c: number, d: number, e: number) => void;
   readonly laptop_resize: (a: number, b: number, c: number, d: number, e: number) => void;
   readonly __wbindgen_export_0: (a: number) => void;
   readonly __wbindgen_export_1: (a: number, b: number) => number;

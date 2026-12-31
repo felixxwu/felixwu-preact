@@ -33,6 +33,8 @@ pub struct Laptop {
     targets: Option<(TextureView, TextureView)>,
     parts: Vec<Part>,
     keys: Vec<Key>,
+    hovered: Option<usize>,
+    held: bool,
     view: Viewport,
     angle: f32,
     speed: f32,
@@ -85,7 +87,7 @@ impl Laptop {
             ],
         });
         Ok(Laptop {
-            canvas, surface, device, queue, config, pipeline, scene, part_buffer, bindings, parts, keys,
+            canvas, surface, device, queue, config, pipeline, scene, part_buffer, bindings, parts, keys, hovered: None, held: false,
             targets: None, view: Viewport::default(), angle: CLOSED, speed: 0.0, lean: [0.0; 2], last_time: 0.0,
         })
     }
@@ -115,6 +117,18 @@ impl Laptop {
         };
         self.targets = Some((texture(self.config.format), texture(TextureFormat::Depth24Plus)));
         self.view.screen_size().to_vec()
+    }
+
+    /// Highlights the key under the pointer, holds it down while `held`, and returns its name.
+    pub fn point(&mut self, x: f32, y: f32, held: bool) -> Option<String> {
+        let pose = Pose::new(self.angle, self.lean);
+        // The lid hides the keys until it's partly open.
+        self.hovered = self.keys.iter().position(|key| {
+            let part = &self.parts[key.part];
+            self.angle > 100.0 && pose.covers(self.view, part.center, part.half, [x, y])
+        });
+        self.held = held;
+        self.hovered.map(|i| self.keys[i].name.clone())
     }
 
     /// Draws one frame and returns whether anything is still moving. `pressed` holds lowercase key names, one per line;
@@ -173,8 +187,11 @@ impl Laptop {
 
     fn move_keys(&mut self, pressed: &str, dt: f32) -> bool {
         let mut moving = false;
-        for key in &mut self.keys {
-            let down = !key.name.is_empty() && pressed.split('\n').any(|p| p == key.name);
+        // The tall enter key is two boxes, which light up and move together.
+        let enter = self.hovered.is_some_and(|i| self.keys[i].name == "enter");
+        for (i, key) in self.keys.iter_mut().enumerate() {
+            let pointed = self.hovered == Some(i) || (enter && key.name == "enter");
+            let down = (pointed && self.held) || (!key.name.is_empty() && pressed.split('\n').any(|p| p == key.name));
             let goal = down as u8 as f32;
             key.pressed += (goal - key.pressed) * (1.0 - (-dt * 35.0).exp());
             if (goal - key.pressed).abs() < 0.01 {
@@ -183,7 +200,7 @@ impl Laptop {
             moving |= key.pressed != goal;
             let part = &mut self.parts[key.part];
             part.center[1] = KEY_Y - 0.004 * key.pressed;
-            part.color = KEY_COLOR + 0.1 * key.pressed;
+            part.color = KEY_COLOR + 0.1 * key.pressed + if pointed { 0.03 } else { 0.0 };
         }
         moving
     }

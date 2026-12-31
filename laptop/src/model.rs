@@ -46,7 +46,7 @@ type Wide = &'static [(&'static str, f32)];
 /// Apple's UK (ISO) layout. Each row as wide keys, then single-character keys, then wide keys, with widths relative to a letter key.
 const ROWS: [(Wide, &str, Wide); 5] = [
     (&[], "§1234567890-=", &[("backspace", 1.9)]),
-    (&[("", 1.45)], "qwertyuiop[]", &[("enter", 1.45)]),
+    (&[("tab", 1.45)], "qwertyuiop[]", &[("enter", 1.45)]),
     (&[("capslock", 1.75)], "asdfghjkl;'\\", &[("enter", 1.15)]),
     (&[("shift", 1.3)], "`zxcvbnm,./", &[("shift", 2.72)]),
     (

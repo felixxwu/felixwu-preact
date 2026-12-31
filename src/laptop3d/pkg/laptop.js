@@ -251,11 +251,11 @@ function getArrayF32FromWasm0(ptr, len) {
     ptr = ptr >>> 0;
     return getFloat32ArrayMemory0().subarray(ptr / 4, ptr / 4 + len);
 }
-function __wbg_adapter_8(arg0, arg1, arg2) {
+function __wbg_adapter_6(arg0, arg1, arg2) {
     wasm.__wbindgen_export_5(arg0, arg1, addHeapObject(arg2));
 }
 
-function __wbg_adapter_17(arg0, arg1, arg2, arg3) {
+function __wbg_adapter_18(arg0, arg1, arg2, arg3) {
     wasm.__wbindgen_export_6(arg0, arg1, addHeapObject(arg2), addHeapObject(arg3));
 }
 
@@ -328,6 +328,29 @@ export class Laptop {
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.laptop_draw(this.__wbg_ptr, time, target, dragging, ptr0, len0, lean_x, lean_y);
         return ret !== 0;
+    }
+    /**
+     * Highlights the key under the pointer, holds it down while `held`, and returns its name.
+     * @param {number} x
+     * @param {number} y
+     * @param {boolean} held
+     * @returns {string | undefined}
+     */
+    point(x, y, held) {
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            wasm.laptop_point(retptr, this.__wbg_ptr, x, y, held);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            let v1;
+            if (r0 !== 0) {
+                v1 = getStringFromWasm0(r0, r1).slice();
+                wasm.__wbindgen_export_4(r0, r1 * 1, 1);
+            }
+            return v1;
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+        }
     }
     /**
      * @param {HTMLCanvasElement} canvas
@@ -682,7 +705,7 @@ function __wbg_get_imports() {
                 const a = state0.a;
                 state0.a = 0;
                 try {
-                    return __wbg_adapter_17(a, state0.b, arg0, arg1);
+                    return __wbg_adapter_18(a, state0.b, arg0, arg1);
                 } finally {
                     state0.a = a;
                 }
@@ -1105,7 +1128,7 @@ function __wbg_get_imports() {
     };
     imports.wbg.__wbindgen_cast_fc3da82b7ff1aaaf = function(arg0, arg1) {
         // Cast intrinsic for `Closure(Closure { dtor_idx: 28, function: Function { arguments: [Externref], shim_idx: 29, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
-        const ret = makeMutClosure(arg0, arg1, 28, __wbg_adapter_8);
+        const ret = makeMutClosure(arg0, arg1, 28, __wbg_adapter_6);
         return addHeapObject(ret);
     };
     imports.wbg.__wbindgen_object_clone_ref = function(arg0) {

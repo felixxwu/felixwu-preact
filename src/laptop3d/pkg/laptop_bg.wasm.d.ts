@@ -5,6 +5,7 @@ export const __wbg_laptop_free: (a: number, b: number) => void;
 export const laptop_create: (a: number) => number;
 export const laptop_draw: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => number;
 export const laptop_placement: (a: number, b: number) => void;
+export const laptop_point: (a: number, b: number, c: number, d: number, e: number) => void;
 export const laptop_resize: (a: number, b: number, c: number, d: number, e: number) => void;
 export const __wbindgen_export_0: (a: number) => void;
 export const __wbindgen_export_1: (a: number, b: number) => number;

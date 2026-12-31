@@ -2,8 +2,6 @@ import { vars } from '../utils/cssvars'
 import { useEffect } from 'preact/hooks'
 import {
   angle,
-  commandHistory,
-  commandPos,
   inputText,
   keysPressed,
   laptopWidth,
@@ -11,10 +9,9 @@ import {
   transition,
 } from '../utils/signals'
 import { keyboardAngle, maxLidAngle } from '../utils/consts'
-import { submitCommand } from '../commands/submitCommand'
+import { runCommandKey } from '../utils/commandKeys'
 import { ComponentChildren } from 'preact'
 import { startup } from '../utils/startup'
-import { commands } from '../commands/commands.tsx'
 
 export function Provider({ children }: { children: ComponentChildren }) {
   const styles = Object.keys(vars)
@@ -65,29 +62,8 @@ export function Provider({ children }: { children: ComponentChildren }) {
       document.getElementById('input')?.focus()
       keysPressed.value = [...keysPressed.value, e.key]
 
-      if (e.key === 'Enter') {
-        submitCommand()
-      }
-
-      if (e.key === 'Tab') {
-        e.preventDefault()
-        for (const command in commands) {
-          if (command.startsWith(inputText.value)) {
-            inputText.value = command
-            return
-          }
-        }
-      }
-
-      if (e.key === 'ArrowUp') {
-        commandPos.value = Math.min(commandPos.value + 1, commandHistory.length - 1)
-        inputText.value = commandHistory[commandPos.value] ?? ''
-      }
-
-      if (e.key === 'ArrowDown') {
-        commandPos.value = Math.max(commandPos.value - 1, -1)
-        inputText.value = commandHistory[commandPos.value] ?? ''
-      }
+      if (e.key === 'Tab') e.preventDefault()
+      runCommandKey(e.key)
     }
 
     window.onkeyup = (e: KeyboardEvent) => {

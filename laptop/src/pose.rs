@@ -88,6 +88,21 @@ impl Pose {
         ([ax, ay, 0., aw, bx, by, 0., bw, 0., 0., 1., 0., cx, cy, 0., cw], facing)
     }
 
+    /// Whether the page position `at` is on the top face of a box lying on the base.
+    pub fn covers(&self, view: Viewport, center: [f32; 3], half: [f32; 3], at: [f32; 2]) -> bool {
+        let ((cam_s, cam_c), (turn_s, turn_c)) = (self.camera, self.turn);
+        let corners = [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)].map(|(i, j)| {
+            let [x, y, z] = [center[0] + i * half[0], center[1] + half[1] - HINGE[0], center[2] + j * half[2] - HINGE[1]];
+            let (x, z) = (x * turn_c - z * turn_s, x * turn_s + z * turn_c);
+            let scale = view.unit() * CAMERA_DISTANCE / (EYE_DISTANCE - y * cam_s - z * cam_c);
+            [view.width / 2.0 + x * scale, view.height / 2.0 - (y * cam_c - z * cam_s + self.hinge_y) * scale]
+        });
+        (0..4).all(|i| {
+            let ([ax, ay], [bx, by]) = (corners[i], corners[(i + 1) % 4]);
+            (bx - ax) * (at[1] - ay) - (by - ay) * (at[0] - ax) >= 0.0
+        })
+    }
+
     /// Page position of the middle of the lid's top edge, where the drag handle goes.
     pub fn handle(&self, view: Viewport) -> [f32; 2] {
         let [x, y, depth] = self.project(view, 0.0, 1.0, 1.0);
@@ -111,6 +126,15 @@ mod tests {
         assert!((w / h - 3024.0 / 1964.0).abs() < 0.01);
         assert!((m[12] * 2.0 + w - VIEW.width).abs() < 0.1);
         assert!(m[13] > 0.0 && m[13] + h < VIEW.height);
+    }
+
+    #[test]
+    fn pointer_finds_the_box_under_it() {
+        let pose = Pose::new(OPEN, [0.0; 2]);
+        let covers = |at| pose.covers(VIEW, [0.0, 0.0, 0.5], [0.05, 0.004, 0.05], at);
+        let rows: Vec<bool> = (450..900).map(|y| covers([700.0, y as f32])).collect();
+        assert!(rows.contains(&true));
+        assert!(!covers([100.0, 100.0]));
     }
 
     #[test]
