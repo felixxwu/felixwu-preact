@@ -18,36 +18,33 @@ export function Reveal({ children }: { children: object & ComponentChildren }) {
     if (!unrevealed || started.has(children) || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     started.add(children)
 
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
-    let node = walker.nextNode() as Text | null
-    if (!node) return
-
     const range = new Range()
-    range.setStart(node, 0)
-    range.setEnd(root, root.childNodes.length)
+    range.selectNodeContents(root)
     unrevealed.add(range)
 
     // Bullets and dividers aren't text, so they are hidden separately until the printing reaches them.
-    const decorations = [...root.querySelectorAll('li, hr')]
     const toggleDecorations = () =>
-      decorations.forEach(el => el.classList.toggle('unrevealed', range.comparePoint(el, 0) >= 0))
+      root.querySelectorAll('li, hr').forEach(el => el.classList.toggle('unrevealed', range.comparePoint(el, 0) >= 0))
     toggleDecorations()
 
-    let passed = 0
     let start: number
     let frame = requestAnimationFrame(function step(now) {
       start ??= now
-      const shown = Math.floor(((now - start) / 1000) * revealSpeed)
-      while (node && passed + node.length <= shown) {
-        passed += node.length
+      let left = Math.floor(((now - start) / 1000) * revealSpeed)
+      // The text is looked up afresh each frame because it can redraw mid-print, such as when the window resizes.
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+      let node = walker.nextNode() as Text | null
+      while (node && node.length <= left) {
+        left -= node.length
         node = walker.nextNode() as Text | null
       }
       if (node) {
-        range.setStart(node, shown - passed)
+        range.setStart(node, left)
+        range.setEnd(root, root.childNodes.length)
         frame = requestAnimationFrame(step)
       } else {
-        range.collapse(false)
         unrevealed.delete(range)
+        range.collapse(false)
       }
       toggleDecorations()
     })
@@ -55,7 +52,7 @@ export function Reveal({ children }: { children: object & ComponentChildren }) {
     return () => {
       cancelAnimationFrame(frame)
       unrevealed.delete(range)
-      decorations.forEach(el => el.classList.remove('unrevealed'))
+      root.querySelectorAll('.unrevealed').forEach(el => el.classList.remove('unrevealed'))
     }
   }, [])
 
