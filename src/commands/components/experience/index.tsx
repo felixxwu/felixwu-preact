@@ -1,7 +1,5 @@
-import { CommandLink } from '../utils/CommandLink'
-import { Grey } from '../utils/Grey'
 import { Headline } from '../utils/Headline'
-import { styled } from 'goober'
+import { NavCards } from '../utils/NavCards'
 import { Breadcrumb, BreadcrumbLinks } from '../../../components/Breadcrumb.tsx'
 
 export const breadcrumbLinks: BreadcrumbLinks = [
@@ -13,63 +11,40 @@ export function WorkExperience() {
     <>
       <Breadcrumb />
       <Headline>Work Experience</Headline>
-      <Column>
-        <div>
-          <CommandLink command='imageline'>Image-Line, 2026 - Now</CommandLink>
-          <div>Front End Web Software Engineer - Working on FL Studio Web.</div>
-          <div>
-            <Grey>[React, TS, MobX-State-Tree]</Grey>
-          </div>
-        </div>
-        <div>
-          <CommandLink command='shipserv'>ShipServ, 2022 - 2026</CommandLink>
-          <div>Frontend developer </div>
-          <div>
-            <Grey>[NextJS, TS, GraphQL]</Grey>
-          </div>
-        </div>
-        <div>
-          <CommandLink command='aspectfs'>Aspect FS, 2020</CommandLink>
-          <div>
-            Freelance Software Developer - Created a platform to optimise face-to-face fundraising
-            campaigns.
-          </div>
-          <div>
-            <Grey>[React, TS, Firebase, Jest]</Grey>
-          </div>
-        </div>
-        <div>
-          <CommandLink command='twosimple'>2Simple, 2020 - 2022</CommandLink>
-          <div>
-            Frontend Developer - Took ownership over some large apps on the platform with positive
-            feedback on releases
-          </div>
-          <div>
-            <Grey>[VueJS, TS, jQuery, Node]</Grey>
-          </div>
-        </div>
-        <div>
-          <CommandLink command='uoe'>UoE School of Engineering, 2019</CommandLink>
-          <div>
-            IT Team Intern - Created a Vue component used for many database management related
-            internal applications.
-          </div>
-          <div>
-            <Grey>[VueJS, REST]</Grey>
-          </div>
-        </div>
-      </Column>
+      <NavCards
+        cards={[
+          {
+            command: 'imageline',
+            title: 'Image-Line, 2026 - Now',
+            text: 'Front End Web Software Engineer - Working on FL Studio Web.',
+            note: '[React, TS, MobX-State-Tree]',
+          },
+          {
+            command: 'shipserv',
+            title: 'ShipServ, 2022 - 2026',
+            text: 'Frontend developer',
+            note: '[NextJS, TS, GraphQL]',
+          },
+          {
+            command: 'aspectfs',
+            title: 'Aspect FS, 2020',
+            text: 'Freelance Software Developer - Created a platform to optimise face-to-face fundraising campaigns.',
+            note: '[React, TS, Firebase, Jest]',
+          },
+          {
+            command: 'twosimple',
+            title: '2Simple, 2020 - 2022',
+            text: 'Frontend Developer - Took ownership over some large apps on the platform with positive feedback on releases',
+            note: '[VueJS, TS, jQuery, Node]',
+          },
+          {
+            command: 'uoe',
+            title: 'UoE School of Engineering, 2019',
+            text: 'IT Team Intern - Created a Vue component used for many database management related internal applications.',
+            note: '[VueJS, REST]',
+          },
+        ]}
+      />
     </>
   )
 }
-
-const Column = styled('div')`
-  display: grid;
-  gap: 10px;
-  grid-template-columns: 1fr 1fr;
-  margin-bottom: 10px;
-
-  @media screen and (max-width: 800px) {
-    grid-template-columns: 1fr;
-  }
-`

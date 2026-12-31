@@ -3,6 +3,7 @@ import { ExternalLink } from './utils/ExternalLink'
 import { Table } from './utils/Table'
 import { Headline } from './utils/Headline'
 import { HR } from './utils/HR'
+import { NavCards } from './utils/NavCards'
 
 export function Home(_: string) {
   return (
@@ -38,24 +39,18 @@ export function Home(_: string) {
           ],
         ]}
       />
-      <br />
-      <div>Navigation:</div>
-      <ul>
-        <li>
-          <CommandLink command='experience'>
-            Work Experience (2019 - {new Date().getFullYear()})
-          </CommandLink>
-        </li>
-        <li>
-          <CommandLink command='projects'>Personal Projects</CommandLink>
-        </li>
-        <li>
-          <CommandLink command='education'>Education</CommandLink>
-        </li>
-        <li>
-          <CommandLink command='skills'>Technical Skills</CommandLink>
-        </li>
-      </ul>
+      <NavCards
+        cards={[
+          {
+            command: 'experience',
+            title: 'Work Experience',
+            note: `2019 - ${new Date().getFullYear()}`,
+          },
+          { command: 'projects', title: 'Personal Projects', note: 'Web apps, audio tools, games' },
+          { command: 'education', title: 'Education', note: 'BEng Hons, First Class' },
+          { command: 'skills', title: 'Technical Skills', note: 'TS, React, NextJS, GraphQL' },
+        ]}
+      />
       <HR />
       <div>
         Type <CommandLink command='help'>"help"</CommandLink> for a list of available commands, or
