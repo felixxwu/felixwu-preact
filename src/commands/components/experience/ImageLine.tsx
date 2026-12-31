@@ -1,6 +1,6 @@
-import { ExternalLink } from '../utils/ExternalLink.tsx'
 import { Grey } from '../utils/Grey.tsx'
 import { Headline } from '../utils/Headline.tsx'
+import { LinkCards } from '../utils/NavCards'
 import { Breadcrumb } from '../../../components/Breadcrumb.tsx'
 import { breadcrumbLinks } from './index.tsx'
 
@@ -19,11 +19,12 @@ export function ImageLine() {
       </div>
       <br />
       <div>Links:</div>
-      <ul>
-        <li>
-          <ExternalLink url='https://www.image-line.com/'>image-line.com</ExternalLink>
-        </li>
-      </ul>
+      <LinkCards
+        links={[
+          ['FL Studio Web', 'https://fl.studio/'],
+          ['Image-Line website', 'https://www.image-line.com/'],
+        ]}
+      />
     </>
   )
 }

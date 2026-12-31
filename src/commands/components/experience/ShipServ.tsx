@@ -1,6 +1,6 @@
-import { ExternalLink } from '../utils/ExternalLink.tsx'
 import { Grey } from '../utils/Grey.tsx'
 import { Headline } from '../utils/Headline.tsx'
+import { LinkCards } from '../utils/NavCards'
 import { Breadcrumb } from '../../../components/Breadcrumb.tsx'
 import { breadcrumbLinks } from './index.tsx'
 
@@ -27,16 +27,12 @@ export function ShipServ() {
         </li>
       </ul>
       <div>Links:</div>
-      <ul>
-        <li>
-          <ExternalLink url='https://www.shipserv.com/'>shipserv.com</ExternalLink>
-        </li>
-        <li>
-          <ExternalLink url='https://www.linkedin.com/company/shipserv/'>
-            linkedin.com/company/shipserv
-          </ExternalLink>
-        </li>
-      </ul>
+      <LinkCards
+        links={[
+          ['ShipServ website', 'https://www.shipserv.com/'],
+          ['ShipServ on LinkedIn', 'https://www.linkedin.com/company/shipserv/'],
+        ]}
+      />
     </>
   )
 }

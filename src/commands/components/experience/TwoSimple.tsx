@@ -1,6 +1,7 @@
 import { ExternalLink } from '../utils/ExternalLink'
 import { Grey } from '../utils/Grey'
 import { Headline } from '../utils/Headline'
+import { LinkCards } from '../utils/NavCards'
 import { Breadcrumb } from '../../../components/Breadcrumb.tsx'
 import { breadcrumbLinks } from './index.tsx'
 
@@ -41,16 +42,12 @@ export function TwoSimple() {
         </li>
       </ul>
       <div>Links:</div>
-      <ul>
-        <li>
-          <ExternalLink url='https://2simple.com/'>2simple.com</ExternalLink>
-        </li>
-        <li>
-          <ExternalLink url='https://linkedin.com/company/2simple/'>
-            linkedin.com/company/2simple
-          </ExternalLink>
-        </li>
-      </ul>
+      <LinkCards
+        links={[
+          ['2Simple website', 'https://2simple.com/'],
+          ['2Simple on LinkedIn', 'https://linkedin.com/company/2simple/'],
+        ]}
+      />
     </>
   )
 }

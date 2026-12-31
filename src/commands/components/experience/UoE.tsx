@@ -1,6 +1,6 @@
-import { ExternalLink } from '../utils/ExternalLink'
 import { Grey } from '../utils/Grey'
 import { Headline } from '../utils/Headline'
+import { LinkCards } from '../utils/NavCards'
 import { Breadcrumb } from '../../../components/Breadcrumb.tsx'
 import { breadcrumbLinks } from './index.tsx'
 
@@ -26,36 +26,16 @@ export function UoE() {
         and so I was working closely with them to fulfill the requirements.
       </div>
       <br />
-      <div>
-        See these slides for a good visual explaination of the main features:{' '}
-        <ExternalLink url='https://docs.google.com/presentation/d/1hC0ARHAVeDWvg32CgGt-9TvGQ4KT9Dvw-lKLDy_WSjg'>
-          docs.google.com/presentation/d/1hC0ARHAVeDWvg32CgGt-9TvGQ4KT9Dvw-lKLDy_WSjg
-        </ExternalLink>
-      </div>
-      <br />
-      <div>
-        GitHub:{' '}
-        <ExternalLink url='https://github.com/uoe-eng/SearchListDetail-Component'>
-          github.com/uoe-eng/SearchListDetail-Component
-        </ExternalLink>
-      </div>
-      <br />
       <div>Links:</div>
-      <ul>
-        <li>
-          <ExternalLink url='https://jsonapi.org'>jsonapi.org</ExternalLink>
-        </li>
-        <li>
-          <ExternalLink url='https://github.com/colinhiggs/pyramid-jsonapi'>
-            github.com/colinhiggs/pyramid-jsonapi
-          </ExternalLink>
-        </li>
-        <li>
-          <ExternalLink url='https://github.com/mrichar1/jsonapi-vuex'>
-            github.com/mrichar1/jsonapi-vuex
-          </ExternalLink>
-        </li>
-      </ul>
+      <LinkCards
+        links={[
+          ['Slides showing the main features', 'https://docs.google.com/presentation/d/1hC0ARHAVeDWvg32CgGt-9TvGQ4KT9Dvw-lKLDy_WSjg', 'docs.google.com/presentation'],
+          ['Component on GitHub', 'https://github.com/uoe-eng/SearchListDetail-Component'],
+          ['JSON:API specification', 'https://jsonapi.org'],
+          ['pyramid-jsonapi', 'https://github.com/colinhiggs/pyramid-jsonapi'],
+          ['jsonapi-vuex', 'https://github.com/mrichar1/jsonapi-vuex'],
+        ]}
+      />
     </>
   )
 }

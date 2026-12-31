@@ -1,6 +1,6 @@
-import { ExternalLink } from '../utils/ExternalLink'
 import { Grey } from '../utils/Grey'
 import { Headline } from '../utils/Headline'
+import { LinkCards } from '../utils/NavCards'
 import { Breadcrumb } from '../../../components/Breadcrumb.tsx'
 import { breadcrumbLinks } from './index.tsx'
 
@@ -25,14 +25,13 @@ export function AspectFS() {
         functionality.
       </div>
       <br />
-      <div>
-        Typical usage and screenshots of the system can be seen on the help page:{' '}
-        <ExternalLink url='https://aspectfs.co.uk/help'>aspectfs.co.uk/help</ExternalLink>
-      </div>
-      <div>
-        Landing page: <ExternalLink url='https://aspectfs.co.uk/'>aspectfs.co.uk</ExternalLink>
-      </div>
-      <br />
+      <div>Links:</div>
+      <LinkCards
+        links={[
+          ['Help page, with screenshots', 'https://aspectfs.co.uk/help'],
+          ['Landing page', 'https://aspectfs.co.uk/'],
+        ]}
+      />
     </>
   )
 }
